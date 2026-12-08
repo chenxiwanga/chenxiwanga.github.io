@@ -7,6 +7,11 @@
 <meta name="description" content="陈希望的网页版简历：摄影、摄像、AI 内容生产与个人 IP 操盘。视觉传达与设计本科，服务超百家企业。">
 <meta name="author" content="陈希望">
 <link rel="stylesheet" href="assets/css/style.css?v=20261209c">
+<style>
+  /* 访客模式：默认隐藏「编辑模式」，只有站点主人用 #edit 打开时才出现编辑入口 */
+  .tools #btnEdit { display: none; }
+  html.can-edit .tools #btnEdit { display: inline-flex; }
+</style>
 </head>
 <body data-theme="dark">
 <div id="app">
@@ -2150,5 +2155,12 @@ window.__RESUME_DATA__ = {
     本简历站点需要启用 JavaScript 才能渲染内容，请在浏览器设置中允许脚本后刷新页面。
   </div>
 </noscript>
+<script>
+/* 编辑入口开关：地址带 #edit 才暴露「编辑模式」按钮，普通访客看不到 */
+if (location.hash === '#edit') document.documentElement.classList.add('can-edit');
+window.addEventListener('hashchange', function () {
+  document.documentElement.classList.toggle('can-edit', location.hash === '#edit');
+});
+</script>
 </body>
 </html>
