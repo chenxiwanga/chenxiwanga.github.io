@@ -6,6 +6,8 @@
   'use strict';
 
   var STORAGE_KEY = 'cv-site-state-v1';
+  /* 数据结构版本：数据内容大改时递增，旧的本机编辑缓存自动失效 */
+  var DATA_VERSION = '20261209c';
   var THEME_KEY = 'cv-site-theme';
   var DATA = null;      // 当前渲染数据
   var DEFAULTS = null;   // 初始数据快照
@@ -67,7 +69,7 @@
 
   function saveLocal() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ at: Date.now(), data: DATA }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ver: DATA_VERSION, at: Date.now(), data: DATA }));
     } catch (e) { /* 隐私模式或容量超限时静默失败 */ }
   }
   function readLocal() {
@@ -75,7 +77,10 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       var box = JSON.parse(raw);
-      return box && box.data ? box.data : null;
+      if (!box || !box.data) return null;
+      /* 版本不一致说明站点数据已更新，旧的本机缓存必须作废，否则会渲染出过期内容 */
+      if (box.ver !== DATA_VERSION) { clearLocal(); return null; }
+      return box.data;
     } catch (e) { return null; }
   }
   function clearLocal() {
@@ -851,4 +856,19 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+/* 兜底：影像列表若为空，提示强制刷新，避免整块空白无法判断原因 */
+(function () {
+  function guard() {
+    var g = document.getElementById('vidGrid');
+    if (!g || g.children.length > 0) return;
+    var p = document.createElement('p');
+    p.style.cssText = 'color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.1em;padding:18px 0';
+    p.textContent = '影像数据未加载，请按 Ctrl+F5 强制刷新页面。';
+    g.appendChild(p);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(guard, 400); });
+  } else { setTimeout(guard, 400); }
 })();
