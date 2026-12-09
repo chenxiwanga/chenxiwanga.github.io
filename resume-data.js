@@ -1,3 +1,4 @@
+/* 自动生成：数据副本，供 file:// 直接双击时兜底使用 */
 window.__RESUME_DATA__ = {
   "meta": {
     "version": "1.0",
