@@ -6,7 +6,7 @@
 <title>陈希望 · 摄影 / 摄像 / AI 内容导演 — 网页版简历</title>
 <meta name="description" content="陈希望的网页版简历：摄影、摄像、AI 内容生产与个人 IP 操盘。视觉传达与设计本科，服务超百家企业。">
 <meta name="author" content="陈希望">
-<link rel="stylesheet" href="assets/css/style.css?v=20261209c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261209123349">
 <style>
   /* 访客模式：默认隐藏「编辑模式」，只有站点主人用 #edit 打开时才出现编辑入口 */
   .tools #btnEdit { display: none; }
@@ -47,6 +47,7 @@
         <button class="btn btn-sm" id="btnImport" type="button">导入 JSON</button>
         <button class="btn btn-sm" id="btnExport" type="button">导出 JSON</button>
         <button class="btn btn-sm" id="btnReset" type="button">恢复初始</button>
+        <button class="btn btn-sm" id="btnPublish" type="button" hidden style="background:#c0392b;border-color:#c0392b;color:#fff">发布到线上</button>
         <button class="btn btn-sm btn-solid" id="btnDone" type="button">完成</button>
       </div>
     </div>
@@ -283,6 +284,7 @@
 <!-- 数据层：resume.json 为唯一数据源；file:// 直接双击时自动回退到 resume-data.js -->
 <!-- 数据内联：不再依赖外部 resume-data.js，避免浏览器拦截/缓存导致影像数据为空 -->
 <script>
+/*__DATA_START__*/
 window.__RESUME_DATA__ = {
   "meta": {
     "version": "1.0",
@@ -1228,6 +1230,7 @@ window.__RESUME_DATA__ = {
     ]
   }
 };
+/*__DATA_END__*/
 </script>
 <!-- 逻辑内联，减少外部依赖 -->
 <script>
@@ -1240,7 +1243,7 @@ window.__RESUME_DATA__ = {
 
   var STORAGE_KEY = 'cv-site-state-v1';
   /* 数据结构版本：数据内容大改时递增，旧的本机编辑缓存自动失效 */
-  var DATA_VERSION = '20261209c';
+  var DATA_VERSION = '20261209123349';
   var THEME_KEY = 'cv-site-theme';
   var DATA = null;      // 当前渲染数据
   var DEFAULTS = null;   // 初始数据快照
@@ -2036,6 +2039,32 @@ window.__RESUME_DATA__ = {
       };
       reader.readAsText(f, 'utf-8');
     });
+
+    /* ---------- 本地发布到线上（仅本地工具页面可用） ---------- */
+    var LOCAL_MODE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+    if (LOCAL_MODE && $('#btnPublish')) {
+      $('#btnPublish').hidden = false;
+      $('#btnPublish').addEventListener('click', function () {
+        var btn = $('#btnPublish');
+        if (!window.confirm('将把当前编辑内容发布到线上站点（约 1 分钟后生效）。确定发布？')) return;
+        var oldTxt = btn.textContent;
+        btn.disabled = true; btn.textContent = '发布中…';
+        fetch('/api/publish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data: DATA })
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.message) || '发布失败');
+          if (res.version) { DATA_VERSION = res.version; saveLocal(); }
+          btn.disabled = false; btn.textContent = oldTxt;
+          clearLocal();
+          window.alert('发布成功\n\n线上地址：' + res.site + '\n提交：' + (res.commit || '') + '\n\n约 1 分钟后刷新线上页面即可看到新内容。');
+        }).catch(function (err) {
+          btn.disabled = false; btn.textContent = oldTxt;
+          window.alert('发布失败：' + err.message + '\n\n请检查服务窗口的日志，或网络是否可用。');
+        });
+      });
+    }
 
     $('#btnReset').addEventListener('click', function () {
       if (!window.confirm('将放弃本机所有编辑，恢复为 resume.json 的初始内容。确定继续？')) return;
