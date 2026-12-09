@@ -739,24 +739,6 @@ window.__RESUME_DATA__ = {
       "portrait": false
     },
     {
-      "src": "assets/img/img01.webp",
-      "cat": "AI 创作",
-      "cap": "AI 漫剧分镜 · 神弃游戏 001",
-      "portrait": true
-    },
-    {
-      "src": "assets/img/img02.webp",
-      "cat": "AI 创作",
-      "cap": "AI 漫剧分镜 · 神弃游戏 004",
-      "portrait": true
-    },
-    {
-      "src": "assets/img/img03.webp",
-      "cat": "AI 创作",
-      "cap": "AI 漫剧分镜 · 神弃游戏 009",
-      "portrait": true
-    },
-    {
       "src": "assets/img/img04.webp",
       "cat": "AI 创作",
       "cap": "宋飞 · 角色设定稿",
@@ -779,12 +761,6 @@ window.__RESUME_DATA__ = {
       "cat": "AI 创作",
       "cap": "亚克力收纳架 · AI 商品详情图",
       "portrait": false
-    },
-    {
-      "src": "assets/img/img08.webp",
-      "cat": "AI 创作",
-      "cap": "神弃游戏 · 人物形象参考",
-      "portrait": true
     }
   ],
   "skills": {
