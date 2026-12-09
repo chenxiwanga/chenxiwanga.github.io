@@ -619,12 +619,6 @@ window.__RESUME_DATA__ = {
       "portrait": true
     },
     {
-      "src": "assets/img/p03_06.jpg",
-      "cat": "AI 创作",
-      "cap": "街拍时尚大片",
-      "portrait": true
-    },
-    {
       "src": "assets/img/p04_01.jpg",
       "cat": "人物与现场",
       "cap": "何晟铭 · 大提琴主题拍摄",
